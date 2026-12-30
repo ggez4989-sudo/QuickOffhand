@@ -34,7 +34,7 @@ public class QuickOffhandClient implements ClientModInitializer {
     private static void swapMainHandWithOffhand(MinecraftClient client) {
         if (client.player == null || client.interactionManager == null) return;
 
-        int selectedHotbarSlot = client.player.getInventory().getSelectedSlot();
+        int selectedHotbarSlot = client.player.getInventory().selectedSlot;
         int syncId = client.player.playerScreenHandler.syncId;
         client.interactionManager.clickSlot(
                 syncId, 45, selectedHotbarSlot,
