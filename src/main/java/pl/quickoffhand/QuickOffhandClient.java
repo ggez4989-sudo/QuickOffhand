@@ -13,31 +13,30 @@ public class QuickOffhandClient implements ClientModInitializer {
     public void onInitializeClient() {
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof SignEditScreen) {
-                int buttonWidth = 170;
+                int buttonWidth = 190;
                 int buttonHeight = 20;
                 int x = (scaledWidth - buttonWidth) / 2;
-                int y = scaledHeight / 2 + 48;
+                int y = scaledHeight / 2 + 55;
 
-                screen.addDrawableChild(ButtonWidget.builder(
+                ((ScreenInvoker) screen).quickoffhand$addDrawableChild(
+                    ButtonWidget.builder(
                         Text.translatable("button.quickoffhand.swap_hands"),
                         button -> swapMainHandWithOffhand(client)
-                ).dimensions(x, y, buttonWidth, buttonHeight).build());
+                    ).dimensions(x, y, buttonWidth, buttonHeight).build()
+                );
             }
         });
     }
 
     private static void swapMainHandWithOffhand(MinecraftClient client) {
         if (client.player == null || client.interactionManager == null) return;
-
         int selectedHotbarSlot = client.player.getInventory().selectedSlot;
-        int syncId = client.player.playerScreenHandler.syncId;
-
         client.interactionManager.clickSlot(
-                syncId,
-                45,
-                selectedHotbarSlot,
-                SlotActionType.SWAP,
-                client.player
+            client.player.playerScreenHandler.syncId,
+            45,
+            selectedHotbarSlot,
+            SlotActionType.SWAP,
+            client.player
         );
     }
 }
