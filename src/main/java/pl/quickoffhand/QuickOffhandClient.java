@@ -5,8 +5,10 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.SignEditScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
+import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.text.Text;
+import net.minecraft.entity.player.PlayerInventory;
 import pl.quickoffhand.mixin.ScreenInvoker;
 
 public class QuickOffhandClient implements ClientModInitializer {
@@ -31,11 +33,27 @@ public class QuickOffhandClient implements ClientModInitializer {
 
     private static void swapMainHandWithOffhand(MinecraftClient client) {
         if (client.player == null || client.interactionManager == null) return;
-        int selectedHotbarSlot = client.player.getInventory().selectedSlot;
+
+        PlayerInventory inventory = client.player.getInventory();
+        var handler = client.player.currentScreenHandler;
+
+        // Find the offhand slot in the currently active handler. Its slot ID
+        // can differ when another container is open.
+        int offhandHandlerSlot = -1;
+        for (int i = 0; i < handler.slots.size(); i++) {
+            Slot slot = handler.slots.get(i);
+            if (slot.inventory == inventory && slot.getIndex() == PlayerInventory.OFF_HAND_SLOT) {
+                offhandHandlerSlot = i;
+                break;
+            }
+        }
+
+        if (offhandHandlerSlot == -1) return;
+
         client.interactionManager.clickSlot(
-            client.player.playerScreenHandler.syncId,
-            45,
-            selectedHotbarSlot,
+            handler.syncId,
+            offhandHandlerSlot,
+            inventory.selectedSlot,
             SlotActionType.SWAP,
             client.player
         );
