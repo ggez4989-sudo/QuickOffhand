@@ -1,35 +1,29 @@
 package pl.quickoffhand;
 
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.gui.screen.ingame.SignEditScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.Text;
 import net.minecraft.screen.slot.SlotActionType;
-import org.lwjgl.glfw.GLFW;
 
 public class QuickOffhandClient implements ClientModInitializer {
-    private static boolean shortcutWasDown = false;
-
     @Override
     public void onInitializeClient() {
-        ClientTickEvents.END_CLIENT_TICK.register(QuickOffhandClient::handleShortcut);
-    }
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof SignEditScreen) {
+                int buttonWidth = 170;
+                int buttonHeight = 20;
+                int x = (scaledWidth - buttonWidth) / 2;
+                int y = scaledHeight / 2 + 48;
 
-    private static void handleShortcut(MinecraftClient client) {
-        if (client.getWindow() == null) return;
-
-        long window = client.getWindow().getHandle();
-        boolean controlDown =
-                InputUtil.isKeyPressed(window, GLFW.GLFW_KEY_LEFT_CONTROL) ||
-                InputUtil.isKeyPressed(window, GLFW.GLFW_KEY_RIGHT_CONTROL);
-        boolean keyDown = InputUtil.isKeyPressed(window, GLFW.GLFW_KEY_B);
-        boolean shortcutDown = controlDown && keyDown;
-
-        if (shortcutDown && !shortcutWasDown) {
-            swapMainHandWithOffhand(client);
-        }
-
-        shortcutWasDown = shortcutDown;
+                screen.addDrawableChild(ButtonWidget.builder(
+                        Text.translatable("button.quickoffhand.swap_hands"),
+                        button -> swapMainHandWithOffhand(client)
+                ).dimensions(x, y, buttonWidth, buttonHeight).build());
+            }
+        });
     }
 
     private static void swapMainHandWithOffhand(MinecraftClient client) {
