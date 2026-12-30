@@ -5,10 +5,10 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.SignEditScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.screen.slot.Slot;
-import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.text.Text;
-import net.minecraft.entity.player.PlayerInventory;
 import pl.quickoffhand.mixin.ScreenInvoker;
 
 public class QuickOffhandClient implements ClientModInitializer {
@@ -24,38 +24,23 @@ public class QuickOffhandClient implements ClientModInitializer {
                 ((ScreenInvoker) screen).quickoffhand$addDrawableChild(
                     ButtonWidget.builder(
                         Text.translatable("button.quickoffhand.swap_hands"),
-                        button -> swapMainHandWithOffhand(client)
+                        button -> sendSwapHandsAction(client)
                     ).dimensions(x, y, buttonWidth, buttonHeight).build()
                 );
             }
         });
     }
 
-    private static void swapMainHandWithOffhand(MinecraftClient client) {
-        if (client.player == null || client.interactionManager == null) return;
+    private static void sendSwapHandsAction(MinecraftClient client) {
+        if (client.player == null || client.getNetworkHandler() == null) return;
 
-        PlayerInventory inventory = client.player.getInventory();
-        var handler = client.player.currentScreenHandler;
-
-        // Find the offhand slot in the currently active handler. Its slot ID
-        // can differ when another container is open.
-        int offhandHandlerSlot = -1;
-        for (int i = 0; i < handler.slots.size(); i++) {
-            Slot slot = handler.slots.get(i);
-            if (slot.inventory == inventory && slot.getIndex() == PlayerInventory.OFF_HAND_SLOT) {
-                offhandHandlerSlot = i;
-                break;
-            }
-        }
-
-        if (offhandHandlerSlot == -1) return;
-
-        client.interactionManager.clickSlot(
-            handler.syncId,
-            offhandHandlerSlot,
-            inventory.selectedSlot,
-            SlotActionType.SWAP,
-            client.player
+        // Send the same serverbound player-action packet used by the vanilla F key.
+        client.getNetworkHandler().sendPacket(
+            new PlayerActionC2SPacket(
+                PlayerActionC2SPacket.Action.SWAP_ITEM_WITH_OFFHAND,
+                BlockPos.ORIGIN,
+                Direction.DOWN
+            )
         );
     }
 }
