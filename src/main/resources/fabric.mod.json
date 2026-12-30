@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "quickoffhand",
+  "version": "${version}",
+  "name": "QuickOffhand",
+  "description": "Quickly move a selected inventory item to the offhand.",
+  "authors": ["ggez4989-sudo"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["pl.quickoffhand.QuickOffhandClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
