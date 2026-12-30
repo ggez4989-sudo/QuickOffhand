@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screen.ingame.SignEditScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 import net.minecraft.screen.slot.SlotActionType;
+import pl.quickoffhand.mixin.ScreenInvoker;
 
 public class QuickOffhandClient implements ClientModInitializer {
     @Override
