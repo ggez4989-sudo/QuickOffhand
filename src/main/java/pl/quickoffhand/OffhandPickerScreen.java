@@ -49,7 +49,7 @@ public class OffhandPickerScreen extends Screen {
             }
             if (mouseX >= x && mouseX < x + SLOT && mouseY >= y && mouseY < y + SLOT) {
                 context.fill(x, y, x + SLOT - 1, y + SLOT - 1, 0x66FFFFFF);
-                if (!stack.isEmpty()) context.drawTooltip(textRenderer, stack, mouseX, mouseY);
+                if (!stack.isEmpty()) context.drawItemTooltip(textRenderer, stack, mouseX, mouseY);
             }
         }
         super.render(context, mouseX, mouseY, delta);
